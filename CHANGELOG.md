@@ -1,5 +1,17 @@
 # Counter Changelog
 
+## Version 2.5.2 (2026-12-07)
+
+* Fix: **Seiten mit dem Zählermodul endeten im Fehler 500**, sobald ein anderes
+  Bundle den Hook `parseFrontendTemplate` mit streng typisiertem Vorlagennamen
+  nutzt — aufgefallen auf bdf-fernschachbund.de mit ContaoBootstrap
+  („Argument #2 ($templateName) must be of type string, null given“). Das
+  Zählermodul hat keine Vorlage; Contao reichte deshalb `null` an den Hook
+  weiter. Das Modul zählt jetzt direkt und gibt eine leere Zeichenkette zurück,
+  ohne die Vorlagenmaschinerie zu durchlaufen. Nachgestellt und behoben unter
+  Contao 4.13 und 5.7. Der Fehler bestand seit jeher, er wurde nur erst durch
+  einen solchen Hook sichtbar
+
 ## Version 2.5.1 (2026-11-15)
 
 * Fix: **Die Nachrichtenstatistik blieb wieder aus**, und die Backend-Statistik

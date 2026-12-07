@@ -32,15 +32,24 @@ use Symfony\Component\HttpFoundation\RequestStack;
 class Register extends Module
 {
 	/**
-	 * Zeigt im Backend einen Platzhalter statt der Modulausgabe.
+	 * Zählt im Frontend und zeigt im Backend einen Platzhalter.
 	 *
 	 * Contao ruft generate() auch in der Modulübersicht des Backends auf. Dort
 	 * darf natürlich nicht gezählt werden, deshalb der Umweg über den
 	 * Geltungsbereich des Requests. Die früher übliche Konstante TL_MODE gibt
 	 * es in Contao 5 nicht mehr.
 	 *
-	 * @return string Platzhalter im Backend, sonst die reguläre Modulausgabe
-	 *                (die hier leer ist, weil das Modul nur zählt)
+	 * Im Frontend wird bewusst NICHT parent::generate() aufgerufen. Das Modul
+	 * hat keine Vorlage, und Contao reicht dann null als Vorlagennamen an den
+	 * Hook parseFrontendTemplate weiter. Jeder Hook, der dort wie dokumentiert
+	 * einen string verlangt (etwa ContaoBootstrap), bricht mit einem TypeError
+	 * ab, und die ganze Seite endet im Fehler 500. Ohne Ausgabe braucht es die
+	 * Vorlagenmaschinerie ohnehin nicht. Mit ihr entfällt nur das Kennzeichnen
+	 * der Seite im HTTP-Cache mit diesem Modul; für ein Modul ohne Ausgabe ist
+	 * das bedeutungslos.
+	 *
+	 * @return string Platzhalter im Backend, im Frontend eine leere Zeichenkette,
+	 *                weil das Modul nur zählt
 	 */
 	public function generate()
 	{
@@ -55,7 +64,9 @@ class Register extends Module
 			return $objTemplate->parse();
 		}
 
-		return parent::generate();
+		$this->compile();
+
+		return '';
 	}
 
 	/**
